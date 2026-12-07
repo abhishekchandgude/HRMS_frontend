@@ -13,7 +13,7 @@ import { fmtDate, fmtTime, minutesToHours, titleCase } from '@/lib/utils'
 
 import { ImportAttendanceModal } from './components/ImportAttendanceModal'
 import { ManualEntryModal } from './components/ManualEntryModal'
-import { EmployeeCell, EmployeePicker, monthRange } from './components/shared'
+import { EmployeeCell, EmployeePicker, monthRange, OutsideOfficeBadge } from './components/shared'
 
 const PAGE = 25
 const STATUSES = ['present', 'half_day', 'absent', 'missing_checkout', 'on_leave', 'holiday', 'weekend']
@@ -32,6 +32,7 @@ export default function AttendanceRecordsPage() {
   const [dept, setDept] = React.useState('')
   const [status, setStatus] = React.useState('')
   const [late, setLate] = React.useState(false)
+  const [outside, setOutside] = React.useState(false)
   const [search, setSearch] = React.useState('')
   const [page, setPage] = React.useState(1)
   const [manual, setManual] = React.useState<{ open: boolean; rec?: AttendanceRecord }>({ open: false })
@@ -39,7 +40,7 @@ export default function AttendanceRecordsPage() {
 
   const debounced = useDebounced(search)
   // back to the first page whenever a filter changes (adjusting state during render, no effect needed)
-  const filterKey = JSON.stringify([from, to, employee, dept, status, late, debounced])
+  const filterKey = JSON.stringify([from, to, employee, dept, status, late, outside, debounced])
   const [lastFilterKey, setLastFilterKey] = React.useState(filterKey)
   if (filterKey !== lastFilterKey) {
     setLastFilterKey(filterKey)
@@ -50,7 +51,7 @@ export default function AttendanceRecordsPage() {
     page, page_size: PAGE, ordering: '-date',
     ...(from ? { date__gte: from } : {}), ...(to ? { date__lte: to } : {}),
     ...(employee ? { employee } : {}), ...(dept ? { employee__department: dept } : {}),
-    ...(status ? { status } : {}), ...(late ? { is_late: true } : {}), ...(debounced ? { search: debounced } : {}),
+    ...(status ? { status } : {}), ...(late ? { is_late: true } : {}), ...(outside ? { outside_geofence: true } : {}), ...(debounced ? { search: debounced } : {}),
   }
   const q = useAttendanceRecords(params)
   const [exporting, setExporting] = React.useState(false)
@@ -93,7 +94,8 @@ export default function AttendanceRecordsPage() {
         </div>
         <div className="mt-3 flex items-center gap-4">
           <Checkbox label="Late arrivals only" checked={late} onChange={(e) => setLate(e.target.checked)} />
-          <Button variant="link" size="sm" onClick={() => { setFrom(init.from); setTo(init.to); setEmployee(''); setDept(''); setStatus(''); setLate(false); setSearch('') }}>Reset filters</Button>
+          <Checkbox label="Outside office only" checked={outside} onChange={(e) => setOutside(e.target.checked)} />
+          <Button variant="link" size="sm" onClick={() => { setFrom(init.from); setTo(init.to); setEmployee(''); setDept(''); setStatus(''); setLate(false); setOutside(false); setSearch('') }}>Reset filters</Button>
           <span className="ml-auto text-sm text-slate-500">{q.data ? `${q.data.count} records` : ''}</span>
         </div>
       </Card>
@@ -110,7 +112,7 @@ export default function AttendanceRecordsPage() {
                   <td className="whitespace-nowrap">{fmtDate(r.date, 'EEE, dd MMM yyyy')}</td>
                   <td><EmployeeCell e={r.employee_detail} /></td>
                   <td><StatusBadge status={r.status} /></td>
-                  <td>{fmtTime(r.check_in)}</td>
+                  <td className="whitespace-nowrap">{fmtTime(r.check_in)}<OutsideOfficeBadge rec={r} /></td>
                   <td>{fmtTime(r.check_out)}</td>
                   <td>{r.check_out ? minutesToHours(r.worked_minutes) : '—'}</td>
                   <td>{r.is_late ? <Badge color="bg-amber-100 text-amber-800">{r.late_minutes} min</Badge> : '—'}</td>

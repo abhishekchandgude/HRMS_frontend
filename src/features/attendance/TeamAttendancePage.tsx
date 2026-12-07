@@ -12,7 +12,7 @@ import { toast } from '@/lib/toast'
 import { fmtTime, minutesToHours, todayISO } from '@/lib/utils'
 
 import { ManualEntryModal } from './components/ManualEntryModal'
-import { EmployeeCell, useMonth, YearMonthSelect } from './components/shared'
+import { EmployeeCell, OutsideOfficeBadge, useMonth, YearMonthSelect } from './components/shared'
 
 export default function TeamAttendancePage() {
   const { isStaff } = useCan()
@@ -77,7 +77,7 @@ function DailyTab({ isStaff }: { isStaff: boolean }) {
               <tr key={r.employee.id}>
                 <td><EmployeeCell e={r.employee} /></td>
                 <td><StatusBadge status={r.status} /></td>
-                <td>{fmtTime(r.record?.check_in)}</td>
+                <td className="whitespace-nowrap">{fmtTime(r.record?.check_in)}<OutsideOfficeBadge rec={r.record} /></td>
                 <td>{fmtTime(r.record?.check_out)}</td>
                 <td>{r.record?.check_out ? minutesToHours(r.record.worked_minutes) : '—'}</td>
                 <td>{r.record?.is_late ? <Badge color="bg-amber-100 text-amber-800">{r.record.late_minutes} min</Badge> : '—'}</td>

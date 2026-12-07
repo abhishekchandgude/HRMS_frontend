@@ -2,9 +2,10 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import * as React from 'react'
 
+import { fmtDistance } from '@/api/attendance'
 import { useEmployeesLite } from '@/api/leave'
-import type { EmployeeLite } from '@/api/types'
-import { Avatar, Button, FormField, Modal, Select, Textarea } from '@/components/ui'
+import type { AttendanceRecord, EmployeeLite } from '@/api/types'
+import { Avatar, Badge, Button, FormField, Modal, Select, Textarea } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
 /* ---------------------------------------------------------------- Month navigation */
@@ -110,4 +111,15 @@ export function monthRange(year: number, month: number) {
   const pad = (n: number) => String(n).padStart(2, '0')
   const last = new Date(year, month, 0).getDate()
   return { from: `${year}-${pad(month)}-01`, to: `${year}-${pad(month)}-${pad(last)}` }
+}
+
+/** Shown next to a check-in time when the check-in was made outside the office's allowed distance. */
+export function OutsideOfficeBadge({ rec }: { rec: AttendanceRecord | null | undefined }) {
+  if (!rec?.outside_geofence) return null
+  const d = rec.check_in_distance_m ?? rec.check_out_distance_m
+  return (
+    <span className="ml-1.5" title={rec.check_in_latitude != null ? `Checked in at ${rec.check_in_latitude}, ${rec.check_in_longitude}` : undefined}>
+      <Badge color="bg-orange-100 text-orange-800">Outside office{d != null ? ` · ${fmtDistance(d)}` : ''}</Badge>
+    </span>
+  )
 }

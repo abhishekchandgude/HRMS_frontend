@@ -144,6 +144,8 @@ export interface AttendanceRecord {
   shift_name: string | null
   leave_request: string | null
   note: string
+  check_in_latitude?: number | null
+  check_in_longitude?: number | null
   check_in_distance_m?: number | null
   check_in_accuracy_m?: number | null
   check_out_distance_m?: number | null
